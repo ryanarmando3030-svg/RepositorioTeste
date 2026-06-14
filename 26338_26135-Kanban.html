@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kanban</title>
+
+<style>
+
+body{
+    font-family: sans-serif;
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+#corpo{
+    display:flex;
+    justify-content:space-evenly;
+    align-items:stretch;
+}
+
+.area{
+    height:90vh;
+    background-color:rgb(217,223,228);
+    margin-top:20px;
+    width:45vh;
+    text-align:center;
+    border-radius:10px;
+    display:flex;
+    flex-direction:column;
+    gap:15px;
+    padding:10px;
+    align-items:center;
+    overflow-x:hidden;
+    overflow-y:auto;
+}
+
+.nova-div{
+    width:175px;
+    min-height:100px;
+    background-color:whitesmoke;
+    border-radius:8px;
+    box-shadow:0 4px 6px rgba(0,0,0,0.2);
+    padding:5px;
+    overflow:hidden;
+    word-break:break-word;
+    text-align:left;
+}
+
+.nova-div p{
+    padding-top:10px;
+}
+
+#HEpendente{
+    background-color:rgb(189,47,47);
+    padding:5px;
+    border-radius:10px;
+    margin:-10px;
+    width:120%;
+}
+
+#HEandamento{
+    background-color:rgb(236,224,56);
+    padding:5px;
+    border-radius:10px;
+    margin:-10px;
+    width:120%;
+}
+
+#HEconcluidas{
+    background-color:rgb(63,192,46);
+    padding:5px;
+    border-radius:10px;
+    margin:-10px;
+    width:120%;
+}
+
+#novaDivBtn{
+    padding:10px 15px;
+    cursor:pointer;
+    margin:10px;
+}
+
+#novo-div{
+    margin-top:20px;
+    height:260px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+}
+
+.header-base{
+    margin:-5px;
+    width:120%;
+    color:white;
+    padding-left:5px;
+    display:flex;
+    justify-content:space-between;
+    padding-right:10px;
+    align-items:center;
+}
+
+header.pendentes{
+    background-color:rgb(189,47,47);
+
+    
+}
+
+header.andamento{
+    background-color:rgb(215, 235, 37);
+    
+}
+
+header.concluidas{
+   background-color:rgb(17, 187, 25);
+  
+}
+
+.btn-deletar{
+    background-color:inherit;
+    border:none;
+    cursor:pointer;
+    color:inherit;
+    font-weight:bold;
+    margin-right: 15%;
+    
+}
+
+.btn-avancar{
+    margin-top:10px;
+    padding:5px;
+    cursor:pointer;
+    border:none;
+    border-radius:5px;
+    background-color:#0f76bb;
+    color:white;
+}
+
+.Texto-Concluida{
+    text-decoration:line-through;
+    opacity:0.7;
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="corpo">
+
+    <div id="novo-div">
+
+        <button id="novaDivBtn">
+            Adicionar tarefa
+        </button>
+
+        <label for="texto-usuario">
+            Escreva algo:
+        </label>
+
+        <input
+            type="text"
+            id="texto-usuario"
+            maxlength="76"
+            placeholder="Seu texto aqui"
+        >
+
+        <label for="data">
+            Data de entrega:
+        </label>
+
+        <input type="date" id="data">
+
+        <label for="prioridade">
+            Prioridade:
+        </label>
+
+        <select id="prioridade">
+            <option value="baixa">Baixa</option>
+            <option value="media">Média</option>
+            <option value="alta">Alta</option>
+        </select>
+
+    </div>
+
+    <div class="area" id="pendentes">
+        <header id="HEpendente">
+            <h1>Tarefas Pendentes</h1>
+        </header>
+    </div>
+
+    <div class="area" id="andamento">
+        <header id="HEandamento">
+            <h1>Em andamento...</h1>
+        </header>
+    </div>
+    
+    <div class="area" id="concluidas">
+        <header id="HEconcluidas">
+            <h1>Tarefas Concluídas</h1>
+        </header>
+    </div>
+
+</div>
+
+<script>
+
+const btn = document.getElementById('novaDivBtn');
+
+let tarefas = [];
+
+btn.addEventListener('click', adicionarTarefa);
+
+function adicionarTarefa(){
+
+    const textoDigitado = document.getElementById("texto-usuario").value;
+
+    const data = document.getElementById("data").value;
+
+    const prioridade = document.getElementById("prioridade").value;
+
+    if(textoDigitado.trim() === ""){
+        alert("Digite uma tarefa");
+        return;
+    }
+
+    let dataFinal;
+
+    if(data !== ""){
+        dataFinal = data;
+    }
+    else{
+        dataFinal = "Indefinida";
+    }
+    const novaTarefa = {
+        id: Date.now(),
+        texto: textoDigitado,
+        data: dataFinal,
+        prioridade: prioridade,
+        area: "pendentes"
+    };
+
+    tarefas.push(novaTarefa);
+
+    salvarEstado();
+
+    renderizarTarefas();
+
+    limparCampos();
+}
+
+function renderizarTarefas(){
+
+    document.getElementById("pendentes").innerHTML = `
+        <header id="HEpendente">
+            <h1>Tarefas Pendentes</h1>
+        </header>
+    `;
+
+    document.getElementById("andamento").innerHTML = `
+        <header id="HEandamento">
+            <h1>Em andamento...</h1>
+        </header>
+    `;
+
+    document.getElementById("concluidas").innerHTML = `
+        <header id="HEconcluidas">
+            <h1>Tarefas Concluídas</h1>
+        </header>
+    `;
+
+    tarefas.forEach(tarefa => {
+
+        const novaDiv = document.createElement('div');
+        novaDiv.classList.add('nova-div');
+
+        if(tarefa.prioridade === "alta"){
+            novaDiv.style.borderLeft = "8px solid red";
+        }
+
+        if(tarefa.prioridade === "media"){
+            novaDiv.style.borderLeft = "8px solid yellow";
+        }
+
+        if(tarefa.prioridade === "baixa"){
+            novaDiv.style.borderLeft = "8px solid green";
+        }
+
+        if(tarefa.area === "concluidas"){
+            novaDiv.classList.add("concluida");
+        }
+
+        const header = document.createElement('header');
+        header.classList.add('header-base');
+        header.classList.add(tarefa.area);
+
+        header.textContent = tarefa.data;
+        
+
+        const btnDeletar = document.createElement('button');
+        btnDeletar.classList.add('btn-deletar');
+        btnDeletar.textContent = "x";
+
+        btnDeletar.addEventListener('click', () => {
+            excluirTarefa(tarefa.id);
+        });
+
+        header.append(btnDeletar);
+
+        const texto = document.createElement('p');
+         if(tarefa.area==="concluidas"){
+            texto.classList.add('Texto-Concluida')
+        }
+        texto.textContent = tarefa.texto;
+       
+
+        const btnAvancar = document.createElement('button');
+        btnAvancar.classList.add("btn-avancar");
+        btnAvancar.textContent = "Avançar";
+
+        btnAvancar.addEventListener('click', () => {
+            avancarStatus(tarefa.id);
+        });
+
+        if(tarefa.area === "concluidas"){
+            btnAvancar.style.display = "none";
+        }
+
+        novaDiv.append(header);
+        novaDiv.append(texto);
+        novaDiv.append(btnAvancar);
+
+        document
+            .getElementById(tarefa.area)
+            .append(novaDiv);
+
+    });
+
+}
+
+function avancarStatus(id){
+
+    const i = tarefas.findIndex(
+        tarefa => tarefa.id === id
+    );
+
+    if(i === -1) return;
+
+    if(tarefas[i].area === "pendentes"){
+        tarefas[i].area = "andamento";
+    }
+
+    else if(tarefas[i].area === "andamento"){
+        tarefas[i].area = "concluidas";
+    }
+
+    salvarEstado();
+
+    renderizarTarefas();
+}
+
+function excluirTarefa(id){
+
+    tarefas = tarefas.filter(
+        tarefa => tarefa.id !== id
+    );
+
+    salvarEstado();
+
+    renderizarTarefas();
+}
+
+function salvarEstado(){
+
+    localStorage.setItem(
+        "kanban",
+        JSON.stringify(tarefas)
+    );
+}
+
+function restaurarEstado(){
+
+    const salvo = localStorage.getItem("kanban");
+
+    if(!salvo) return;
+
+    tarefas = JSON.parse(salvo);
+
+    renderizarTarefas();
+}
+
+function limparCampos(){
+
+    document.getElementById("texto-usuario").value = "";
+    document.getElementById("data").value = "";
+}
+
+restaurarEstado();
+
+</script>
+
+</body>
+</html>
